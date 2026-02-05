@@ -1,4 +1,4 @@
-// models/importLog.js
+
 import mongoose from "mongoose";
 
 const ImportLogSchema = new mongoose.Schema(

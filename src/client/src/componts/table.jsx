@@ -4,7 +4,7 @@ const Table = ({ tableHeader, tableRow }) => {
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Import Logs</h1>
-          <p className="mt-2 text-slate-600">Monitor your job scraper's feed ingestion history and status.</p>
+          <p className="mt-2 text-slate-600">Monitor  job scraper's feed history and status.</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
@@ -31,7 +31,7 @@ const Table = ({ tableHeader, tableRow }) => {
                       className="hover:bg-blue-50/30 transition-colors duration-200 group"
                     >
                       {row.map((cell, cellIndex) => {
-                        // Special handling for Status (Index 5)
+                        // Ai is uesded here to speed up the process
                         if (cellIndex === 5) {
                           const isRunning = cell?.toLowerCase() === "running";
                           return (

@@ -1,4 +1,3 @@
-// services/fetchAndQueueJobs.js
 import axios from "axios";
 import { XMLParser } from "fast-xml-parser";
 import { jobFeeds } from "../config/feeds.js";
@@ -18,7 +17,6 @@ export const fetchAndQueueJobs = async () => {
 
       const jobs = Array.isArray(items) ? items : items ? [items] : [];
 
-      // create ONE import log per feed run
       const importLog = await ImportLog.create({
         url: feedUrl,
         totalJob: jobs.length,

@@ -20,7 +20,7 @@ function App() {
     );
     const data = await response.json();
 
-    // Convert API data → table rows
+
     const rows = data.map((item) => [
       item.url,
       item.totalJob,
