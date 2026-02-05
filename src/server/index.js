@@ -10,7 +10,7 @@ app.get("/", (req, res) => {
 
 import importLogRoute from "./routes/importlog.route.js";
 app.use("/api/v1/log", importLogRoute);
-// Alias for plural form    
+
 app.use("/api/v1/logs", importLogRoute);
 
 export default app;
