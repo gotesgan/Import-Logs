@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const dbUrl = "mongodb://admin:admin123@localhost:27017";
+const dbUrl = process.env.MONGODB_URL;
 
 export const connectDatabase = async () => {
   try {
@@ -11,5 +11,3 @@ export const connectDatabase = async () => {
     process.exit(1);
   }
 };
-
-export { dbUrl };

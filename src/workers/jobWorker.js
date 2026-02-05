@@ -3,6 +3,9 @@ import { Worker } from "bullmq";
 import { redisConnection } from "../config/redis.js";
 import { Job } from "../models/Job.js";
 import { ImportLog } from "../models/status.js";
+const attempts = Number(process.env.ATTEMPTS) || 3;
+const delay = Number(process.env.DELAY) || 2000;
+const concurrency = Number(process.env.CONCURRENCY) || 10;
 
 export const startJobWorker = () => {
   const worker = new Worker(
@@ -44,11 +47,12 @@ export const startJobWorker = () => {
     },
     {
       connection: redisConnection,
-      attempts: 3,
+      attempts: attempts,
       backoff: {
         type: "exponential",
-        delay: 2000,
+        delay: delay,
       },
+      concurrency: concurrency,
     },
   );
 

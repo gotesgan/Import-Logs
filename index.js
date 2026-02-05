@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { connectDatabase } from "./src/config/database.js";
 import { fetchAndQueueJobs } from "./src/services/jobFetcher.js";
 import { startJobWorker } from "./src/workers/jobWorker.js";
@@ -11,10 +12,10 @@ const main = async () => {
 
     // Connect to MongoDB
     await connectDatabase();
-
+    const port = process.env.PORT || 8080;
     // Start the Express server
-    app.listen(3000, () => {
-      console.log("Server started on port 3000");
+    app.listen(port, () => {
+      console.log(`Server started on port ${port}`);
     });
 
     // Start the worker to process jobs
@@ -26,7 +27,6 @@ const main = async () => {
     // Start cron job to fetch jobs every hour
     startCronJob();
 
-   
     console.log("Worker is processing");
     console.log("Cron job will fetch new jobs every hour");
   } catch (error) {

@@ -1,80 +1,108 @@
-# Job Scraper Application
+# Never wrote an md file before so forgive me for any mistakes
 
-A Node.js application that scrapes job listings from RSS feeds, queues them using BullMQ, and stores them in MongoDB.
+According to the requirements, there were three things that needed to be done:
 
-## Project Structure
+- Fetch jobs
+- Push jobs into a queue
+- Push that data into the database
+
+---
+
+## Folder Structure
 
 ```
-/Users/shantanugote/Developer/job/assiment/
-├── src/
-│   ├── config/
-│   │   ├── database.js      # MongoDB configuration
-│   │   ├── redis.js         # Redis/BullMQ configuration
-│   │   └── feeds.js         # Job feed URLs
-│   ├── models/
-│   │   └── Job.js           # Mongoose Job model
-│   ├── services/
-│   │   ├── jobFetcher.js    # Job fetching logic
-│   │   └── queueService.js  # Queue management
-│   └── workers/
-│       └── jobWorker.js     # BullMQ worker
-├── index.js                 # Application entry point
+src/
+├── client
+│   ├── public
+│   └── src
+│       ├── assets
+│       ├── components
+│       ├── App.jsx
+│       └── main.jsx
+│
+├── config
+│   ├── database.js
+│   ├── feeds.js
+│   └── redis.js
+│
+├── models
+│   ├── Job.js
+│   └── status.js
+│
+├── server
+│   ├── controller
+│   ├── routes
+│   └── index.js
+│
+├── services
+│   ├── cronService.js
+│   ├── jobFetcher.js
+│   └── queueService.js
+│
+├── workers
+│   └── jobWorker.js
+│
+├── .env
+├── index.js
 ├── package.json
+├── package-lock.json
 └── README.md
 ```
 
-## Features
-
-- 📡 Fetches job listings from multiple RSS feeds
-- 🔄 Uses BullMQ for reliable job queue processing
-- 💾 Stores jobs in MongoDB with duplicate prevention
-- 🎯 Organized, maintainable code structure
-- ✅ Error handling and logging
-
-## Prerequisites
-
-- Node.js (v14 or higher)
-- MongoDB running locally on port 27017
-- Redis (cloud or local instance)
-
-## Installation
-
-```bash
-npm install
-```
+---
 
 ## Configuration
 
-Update the following configuration files as needed:
+We start by configuring environment variables:
 
-- **Database**: `src/config/database.js` - MongoDB connection URL
-- **Redis**: `src/config/redis.js` - Redis connection URL
-- **Feeds**: `src/config/feeds.js` - Add or remove RSS feed URLs
+- `MONGODB_URL`
+- `PORT`
+- `REDIS_URL`
+- `ATTEMPTS`
+- `CONCURRENCY`
+- `DELAY`
 
-## Running the Application
+This was a requirement and was pretty straightforward, so I installed the required dependencies such as Express, Tailwind, Vite, Cron, and BullMQ.
 
-```bash
-node index.js
+---
+
+## Job Fetching and Processing
+
+The first thing we did was fetch the feed using Axios. The data was in XML format, so we used **fast-xml-parser** to convert it into JSON.
+
+One issue I faced was that if there were multiple items, the data came as an array, but if there was only one item, it came as an object. To handle this, I normalized the data using:
+
+```
+const jobs = Array.isArray(items) ? items : items ? [items] : [];
 ```
 
-The application will:
+Once we were sure about the number of jobs, we created the first import log entry using:
 
-1. Connect to MongoDB
-2. Start the BullMQ worker
-3. Fetch jobs from RSS feeds
-4. Process and save jobs to the database
+```
+const importLog = await ImportLog.create({
+  url: feedUrl,
+  totalJob: jobs.length,
+});
+```
 
-## How It Works
+After that, the jobs were pushed into the queue one by one.
 
-1. **Job Fetcher** (`src/services/jobFetcher.js`) fetches jobs from configured RSS feeds
-2. **Queue Service** (`src/services/queueService.js`) manages the BullMQ queue
-3. **Job Worker** (`src/workers/jobWorker.js`) processes queued jobs and saves them to MongoDB
-4. **Job Model** (`src/models/Job.js`) defines the MongoDB schema for jobs
+Once inside the queue, worker instances were started and processed the jobs as per the requirements. BullMQ has a built-in retry mechanism which keeps the dead-letter queue in check, so we did not have to manage retries manually.
 
-## Adding New Feeds
+We configured the delay and retry attempts and also defined how much parallel processing should be done using `CONCURRENCY`.
 
-Edit `src/config/feeds.js` and add new RSS feed URLs to the `jobFeeds` array.
+Once this was completed, I created a simple Express MVC system to fetch the data and used basic Tailwind to display it in a table.
 
-## License
+---
 
-ISC
+## How to Run
+
+- From the project root, run:
+
+```
+npm run dev
+```
+
+- In the client folder, make sure to install dependencies and run the frontend.
+
+**Note:** Do not forget to add the `.env` file before running the project.
