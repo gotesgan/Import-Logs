@@ -1,0 +1,8 @@
+import { Queue } from "bullmq";
+import { redisConnection } from "../config/redis.js";
+
+export const jobQueue = new Queue("job-queue", {
+  connection: redisConnection,
+});
+
+console.log("Job queue initialized");
